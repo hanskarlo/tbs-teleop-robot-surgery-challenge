@@ -1,0 +1,63 @@
+# ROS 2 / colcon workspace artifacts
+build/
+install/
+log/
+COLCON_IGNORE
+
+# Runtime telemetry & rosbag outputs
+teleop_logs/
+*.bag
+*.db3
+*.mcap
+*.csv
+
+# C / C++ / CMake build artifacts
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+compile_commands.json
+*.o
+*.obj
+*.a
+*.so
+*.dylib
+*.exe
+*.out
+
+# Python bytecode, packaging, and test caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# Embedded / PlatformIO / Arduino build artifacts
+.pio/
+.vscode/.browse.c_cpp.db*
+*.elf
+*.bin
+*.hex
+*.map
+
+# CAD & mechanical design temporary/lock files
+~$*
+*.tmp
+*.bak
+*.lck
+*.swp
+*.swo
+*~
+
+# Editors & OS metadata
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.sublime-*

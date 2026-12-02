@@ -1,0 +1,12 @@
+# External ROS 2 dependencies for colcon workspace setup.
+# Import into your colcon workspace src/ directory alongside software/:
+#   vcs import <workspace>/src < repos.yaml
+repositories:
+  geomagic_touch_x_ros2:
+    type: git
+    url: https://github.com/hanskarlo/geomagic_touch_x_ros2.git
+    version: main
+  franka_ros2:
+    type: git
+    url: https://github.com/frankaemika/franka_ros2.git
+    version: humble

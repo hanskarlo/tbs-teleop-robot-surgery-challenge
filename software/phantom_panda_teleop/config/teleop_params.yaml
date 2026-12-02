@@ -1,0 +1,145 @@
+/phantom_panda_teleop_node:
+  ros__parameters:
+    update_rate: 200.0
+    haptic_base_frame: "touch_x_base"
+    haptic_ee_frame: "touch_x_ee"
+    robot_base_frame: "fr3_link0"
+    robot_ee_frame: "fr3_link8"
+    robot_tool_tip_frame: "biorob_tool_tip"
+    # Direct pose callbacks keep TF lookups out of the high-rate command path.
+    # TF remains a compatibility fallback until these streams have been received.
+    haptic_pose_topic: "/geomagic_touch_x/pose"
+    haptic_twist_topic: "/geomagic_touch_x/twist"
+    robot_pose_topic: "/franka_robot_state_broadcaster/current_pose"
+    # Haptic position controls the Cartesian tool-tip target. Pitch/yaw are ignored;
+    # stylus roll is mapped to axial roll of the robot tool shaft.
+    # Legacy common startup default. The active gains below are applied after
+    # mapping into fr3_link0, so each can be tuned as a robot-base direction.
+    tip_position_scale: 0.2
+    tip_position_scale_x: 0.3
+    tip_position_scale_y: 0.3
+    tip_position_scale_z: 0.2
+    enable_haptic_roll: true
+    # Touch X positive roll is opposite the tool's positive axial roll.
+    haptic_roll_scale: -0.3
+    haptic_roll_deadband: 0.01
+    # Roll is sent directly to fr3_joint7 (the flange/tool shaft roll joint),
+    # rather than as a Cartesian rotation that MoveIt Servo could distribute.
+    haptic_roll_kp: 2.0
+    haptic_roll_max_velocity: 0.20
+    flange_roll_velocity_topic: "/phantom_panda_teleop_node/flange_roll_velocity"
+    # The 8 mm instrument is operated inside a 60 deg RCM cone.  The 70 deg
+    # hard limit was established empirically with the physical trocar setup.
+    # Between these limits the node stays RCM-constrained and projects targets
+    # inward, allowing recovery without disabling the constraint.
+    command_max_tilt_angle: 1.1471975512 # 0.7853981634  # 45 deg
+    hard_max_tilt_angle: 1.5 # 1.0471975512     # 60 deg
+    # A one-shot two-pulse cue is emitted when tilt first crosses the 60 deg
+    # command cone. Its total energized time is 200 ms, far below 3 seconds.
+    enable_tilt_haptic_cue: true
+    haptic_wrench_topic: "/geomagic_touch_x/command/wrench"
+    tilt_cue_force: 0.2                # N, bounded by the node to <= 1.0 N
+    tilt_cue_pulse_duration: 0.10        # s per pulse
+    tilt_cue_gap_duration: 0.08          # s between opposite-polarity pulses
+    # OpenHaptics raises HD_EXCEEDED_MAX_VELOCITY as Joy button index 2. The
+    # node holds robot motion and gives this distinct, one-shot warning cue.
+    enable_haptic_velocity_cue: true
+    haptic_velocity_cue_force: 0.25      # N, bounded by the node to <= 1.0 N
+    haptic_velocity_cue_pulse_duration: 0.08
+    haptic_velocity_cue_gap_duration: 0.06
+    # Blend shaft direction over the first 20 mm to avoid an orientation step at r=0.
+    tip_direction_transition_depth: 0.02
+    deadband_position: 0.0004       # 0.4 mm; must remain below 0.5 mm
+    cutoff_freq: 12.0               # minimum-phase first-order filter
+    # Above either master threshold, one common scale reduces pivot and insertion
+    # speed together. Direction and the RCM twist invariant remain unchanged.
+    master_max_velocity: 0.25       # m/s at the Touch stylus
+    master_max_acceleration: 3.0    # m/s^2 at the Touch stylus
+    adaptive_min_scale: 0.0
+    # steady_clock timing is entirely disabled unless debug_mode is true.
+    debug_mode: false
+    latency_log_period_cycles: 1000
+    latency_target_us: 100.0
+    # Fixed trocar center in fr3_link0 coordinates (metres).
+    rcm_x: 0.57
+    rcm_y: 0.0
+    rcm_z: 0.175
+    # Fixed trocar-plane normal in fr3_link0. Explicit physical registration
+    # captures this once from the aligned shaft and then locks it.
+    rcm_normal_x: 0.0
+    rcm_normal_y: 0.0
+    rcm_normal_z: 1.0
+    # Do not replace the configured center through inserted-tool registration.
+    fixed_rcm: true
+    tool_length: 0.25
+    min_insertion_depth: 0.0
+    max_insertion_depth: 0.23
+    # Circumferential shaft mark placed 80 mm proximal from the distal tool tip.
+    registration_insertion_depth: 0.08
+    # Trocar aperture is a 30 mm circle displayed normal to the measured shaft.
+    rcm_hole_diameter: 0.03
+    shaft_diameter: 0.008
+    shaft_marker_extension: 0.15
+    rcm_warning_error: 0.0005
+    # Enter bounded recovery when the measured shaft miss exceeds this value.
+    rcm_activation_max_error: 0.0010
+    # Complete recovery only after remaining inside this smaller error for the
+    # configured settle time. The hysteresis prevents 200 Hz recovery chatter.
+    rcm_recovery_exit_error: 0.0005
+    rcm_recovery_settle_time: 0.05
+    # Legacy name: emit a large-error warning above this value; do not halt.
+    rcm_halt_error: 0.0020
+    # Proportional recovery of a measured RCM miss [1/s].
+    rcm_correction_gain: 3.0
+    # Maximum lateral speed during automatic haptic-only RCM recovery [m/s].
+    rcm_recovery_max_linear_vel: 0.001
+    # Placeholder output for the future custom tool: false=open, true=closed.
+    custom_tool_state_topic: "/phantom_panda_teleop_node/custom_tool_closed"
+    use_rcm: true
+    k_linear: 0.2
+    # Clutch-relative, deadbanded and Butterworth-filtered stylus pose for monitoring.
+    filtered_haptic_pose_topic: "/phantom_panda_teleop_node/filtered_haptic_pose"
+    # Raw stylus pose published only during a post-registration Button 2 gripper clutch.
+    gripper_haptic_pose_topic: "/phantom_panda_teleop_node/gripper_haptic_pose"
+    robot_state_timeout: 0.10
+    command_chain_timeout: 0.25
+    joy_topic: "/geomagic_touch_x/joy"
+    joint_state_topic: "/franka/joint_states"
+    servo_twist_topic: "/servo_node/delta_twist_cmds"
+    servo_status_topic: "/servo_node/status"
+    servo_start_service: "/servo_node/start_servo"
+    servo_joint_command_topic: "/servo_node/joint_trajectory_raw"
+    controller_state_topic: "/fr3_arm_controller/controller_state"
+    # Registration positioning is selected by the top-level launch file.
+    # fixed: capture current pose; haptic_jog: slow free Cartesian positioning;
+    # physical_guiding: optional controller release/restore fallback.
+    positioning_mode: "fixed"
+    start_in_registration: false
+    auto_register_rcm: false
+    controller_switch_service: "/controller_manager/switch_controller"
+    arm_controller_name: "fr3_arm_controller"
+    # COARSE Cartesian positioning limit.
+    positioning_max_linear_vel: 0.055
+    # FINE Cartesian positioning limit near the trocar.
+    fine_positioning_max_linear_vel: 0.02
+    positioning_max_angular_vel: 0.05
+    # Real hardware enables these from rcm_real.launch.py. The first Button 1
+    # press aligns flange local +Z with fr3_link0 -Z, followed by COARSE,
+    # FINE, and axial-only INSERT registration phases.
+    two_stage_haptic_registration: false
+    startup_align_flange_down: false
+    startup_alignment_tolerance: 0.0174533
+    startup_alignment_settle_time: 0.5
+    registration_joint_velocity_tolerance: 0.01
+    registration_settle_time: 0.5
+    # Independent measured-speed guard above the velocity bridge's command limits.
+    joint_velocity_halt_limits: [0.22, 0.22, 0.22, 0.22, 0.33, 0.33, 0.33]
+    kp_pos: 3.5
+    kp_rot: 2.5
+    max_linear_vel: 0.05
+    max_angular_vel: 0.2
+    max_linear_accel: 0.15
+    max_angular_accel: 0.6
+    max_linear_jerk: 1.0
+    max_angular_jerk: 4.0
+    maximize_collision_thresholds: false

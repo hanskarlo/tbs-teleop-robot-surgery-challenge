@@ -1,0 +1,42 @@
+# Auto-detect text files and perform LF normalization
+* text=auto eol=lf
+
+# Binary CAD and mesh assets (uncomment filter/diff/merge lines when Git LFS is enabled)
+*.step   binary
+*.STEP   binary
+*.stp    binary
+*.STP    binary
+*.iges   binary
+*.IGES   binary
+*.igs    binary
+*.IGS    binary
+*.stl    binary
+*.STL    binary
+*.dae    binary
+*.obj    binary
+*.ply    binary
+*.sldprt binary
+*.SLDPRT binary
+*.sldasm binary
+*.SLDASM binary
+*.slddrw binary
+*.SLDDRW binary
+*.f3d    binary
+*.fcstd  binary
+
+# Example Git LFS tracking rules for large CAD/mesh assets:
+# *.step   filter=lfs diff=lfs merge=lfs -text
+# *.stl    filter=lfs diff=lfs merge=lfs -text
+# *.sldprt filter=lfs diff=lfs merge=lfs -text
+# *.sldasm filter=lfs diff=lfs merge=lfs -text
+
+# Media & ROS bag recordings
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.mp4  binary
+*.pdf  binary
+*.bag  binary
+*.mcap binary
+*.db3  binary
